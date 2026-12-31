@@ -404,8 +404,110 @@
       }
       .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+      /* ---------- 精致化：氛围、夜幕转场、月光 ---------- */
+      .atmosphere {
+        position: absolute; inset: 0; z-index: 6; pointer-events: none;
+        background: radial-gradient(115% 90% at 50% 42%, transparent 58%, rgba(4,6,20,.28) 100%);
+      }
+      .atmosphere::before {
+        content: ""; position: absolute; inset: 0; opacity: .05; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+      .scene { transition: transform .9s cubic-bezier(.22,.8,.24,1), filter .9s ease, opacity 0s linear .9s, visibility 0s linear .9s; }
+      .scene.active { transition: transform .9s cubic-bezier(.22,.8,.24,1), filter .9s ease, opacity 0s, visibility 0s; filter: none; }
+      .scene.leaving { filter: blur(3px) brightness(.72); transition: transform .9s cubic-bezier(.22,.8,.24,1), filter .9s ease, opacity 0s linear .9s, visibility 0s linear .9s; }
+      .poem { text-shadow: 0 1px 14px rgba(255,255,255,.25); }
+      .quest { box-shadow: 0 10px 30px rgba(20,30,70,.14), inset 0 1px 0 rgba(255,255,255,.5); }
+      .scene-winter {
+        background:
+          radial-gradient(46% 34% at 16% 4%, rgba(255,226,170,.95), rgba(255,226,170,0) 62%),
+          radial-gradient(70% 46% at 88% 0%, rgba(255,196,205,.38), rgba(255,196,205,0) 60%),
+          linear-gradient(180deg, #a9cdec 0%, #cfe4f7 38%, #eaf4fd 72%, #ffffff 100%);
+      }
+      .scene-winter::after {
+        content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+        background:
+          radial-gradient(90% 60% at 50% 112%, rgba(190,30,45,.55), rgba(190,30,45,0) 55%),
+          linear-gradient(180deg, rgba(5,8,32,.94) 0%, rgba(13,17,52,.9) 48%, rgba(38,16,52,.86) 100%);
+        transition: opacity 1.35s ease;
+      }
+      .scene-winter.nightfall::after { opacity: 1; }
+      .winter-stars {
+        position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+        transition: opacity 1.2s ease .15s;
+        background-image:
+          radial-gradient(1.6px 1.6px at 12% 18%, #fff6dd 50%, transparent 51%),
+          radial-gradient(1.2px 1.2px at 28% 9%, #ffffff 50%, transparent 51%),
+          radial-gradient(1.8px 1.8px at 44% 22%, #ffe9b0 50%, transparent 51%),
+          radial-gradient(1.2px 1.2px at 61% 12%, #ffffff 50%, transparent 51%),
+          radial-gradient(1.6px 1.6px at 76% 26%, #fff6dd 50%, transparent 51%),
+          radial-gradient(1.2px 1.2px at 89% 14%, #ffffff 50%, transparent 51%),
+          radial-gradient(1.3px 1.3px at 20% 36%, #ffe9b0 50%, transparent 51%),
+          radial-gradient(1.3px 1.3px at 68% 38%, #ffffff 50%, transparent 51%),
+          radial-gradient(1.5px 1.5px at 84% 44%, #fff6dd 50%, transparent 51%),
+          radial-gradient(1.1px 1.1px at 36% 44%, #ffffff 50%, transparent 51%);
+      }
+      .scene-winter.nightfall .winter-stars { opacity: 1; }
+      .scene-winter h2, .scene-winter .poem, .scene-winter .kicker, .scene-winter .quest {
+        transition: color 1.2s ease, background-color 1.2s ease, border-color 1.2s ease, text-shadow 1.2s ease;
+      }
+      .scene-winter.nightfall h2 { color: #ffe9b0; text-shadow: 0 4px 34px rgba(246,207,125,.55); }
+      .scene-winter.nightfall h2 .red { color: #ff8f6b; }
+      .scene-winter.nightfall .poem { color: #ffeecb; text-shadow: 0 2px 18px rgba(0,0,0,.5); }
+      .scene-winter.nightfall .kicker { color: #f0c979; }
+      .scene-winter.nightfall .quest { background: rgba(90,16,28,.6); border-color: rgba(246,207,125,.6); color: #ffeecb; }
+      .snowman { filter: drop-shadow(0 14px 22px rgba(70,110,160,.28)); }
+      .smoke-puff { animation: smokeRise 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .smoke-puff.s2 { animation-delay: -1.2s; } .smoke-puff.s3 { animation-delay: -2.4s; }
+      @keyframes smokeRise {
+        0%,100% { transform: translate(0,0) scale(1); opacity: .65; }
+        50% { transform: translate(5px,-7px) scale(1.18); opacity: .35; }
+      }
+      .twinkle { animation: twinkle 2.2s ease-in-out infinite; }
+      .twinkle.t2 { animation-delay: -.7s; } .twinkle.t3 { animation-delay: -1.4s; }
+      @keyframes twinkle { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+      .scene-newyear {
+        background:
+          radial-gradient(120% 70% at 50% 110%, rgba(205,36,52,.62), rgba(205,36,52,0) 56%),
+          radial-gradient(52% 38% at 82% 6%, rgba(255,233,176,.20), rgba(255,233,176,0) 62%),
+          radial-gradient(90% 55% at 50% -10%, rgba(58,78,160,.7), rgba(58,78,160,0) 62%),
+          linear-gradient(180deg, #04061a 0%, #0a1030 42%, #1c1036 76%, #38112c 100%);
+      }
+      .scene-newyear .poem { text-shadow: 0 2px 20px rgba(0,0,0,.65); }
+      .scene-newyear h2 {
+        background-size: 100% 220%;
+        animation: goldSheen 5.5s ease-in-out infinite;
+      }
+      @keyframes goldSheen { 0%,100% { background-position: 50% 0%; } 50% { background-position: 50% 82%; } }
+      .moon { top: 6.5%; right: 13%; width: clamp(74px, 13vw, 128px); z-index: 1;
+        filter: drop-shadow(0 0 34px rgba(255,233,176,.55)); }
+      .clouds { top: 2%; left: 0; width: 100%; height: 150px; z-index: 1; opacity: .55;
+        animation: cloudDrift 26s ease-in-out infinite alternate; }
+      @keyframes cloudDrift { from { transform: translateX(-16px); } to { transform: translateX(20px); } }
+      .string-lights { top: 0; left: 0; width: 100%; height: 96px; z-index: 2; opacity: .9; }
+      .lantern-glow {
+        position: absolute; z-index: 2; top: 44px; width: 190px; height: 190px; pointer-events: none;
+        background: radial-gradient(circle, rgba(255,120,70,.34), rgba(255,120,70,0) 66%);
+      }
+      .lantern-glow.l { left: calc(4% - 58px); } .lantern-glow.r { right: calc(4% - 58px); }
+      .wish { box-shadow: inset 0 1px 0 rgba(255,233,176,.22), 0 8px 22px rgba(0,0,0,.32); backdrop-filter: blur(4px); }
+      .btn { box-shadow: 0 10px 26px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.22); }
+      .lantern { top: 40px; }
+      .cracker { top: 202px; height: 172px; }
+      .cracker::before { top: -202px; height: 202px; }
+      .lantern-glow { top: 84px; }
+      @media (max-width: 640px) {
+        .moon { top: 52px; right: 19%; }
+        .string-lights { height: 72px; }
+        .lantern { top: 46px; }
+        .cracker { top: 166px; height: 134px; }
+        .cracker::before { top: -166px; height: 166px; }
+        .lantern-glow { top: 86px; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
-        .lantern, .quest, .nav .next.pulse, .snowman.wiggle { animation: none; }
+        .lantern, .quest, .nav .next.pulse, .snowman.wiggle, .clouds, .twinkle, .smoke-puff, .scene-newyear h2 { animation: none; }
+        .scene-winter::after, .winter-stars { transition: opacity .25s ease; }
         .scene, .scene.active, .scene.leaving { transition: opacity .3s ease, visibility 0s linear .3s; transform: none; }
         .scene.active .rise { animation: none; }
       }
@@ -416,6 +518,12 @@
       <!-- ================= 第一幕 · 冬 ================= -->
       <section class="scene scene-winter active" data-name="冬" aria-label="第一幕，冬天，瑞雪兆丰年">
         <div class="watermark" aria-hidden="true">冬</div>
+        <div class="winter-stars" aria-hidden="true"></div>
+        <svg class="scenery" viewBox="0 0 1440 340" preserveAspectRatio="none" aria-hidden="true" style="left:0;right:0;bottom:9vh;width:100%;height:min(36vh,330px);z-index:1;opacity:.44;filter:blur(.7px)">
+          <path d="M0 340 L0 230 L180 120 L330 205 L520 78 L700 190 L880 96 L1060 200 L1240 110 L1440 215 L1440 340 Z" fill="#8fb4d8"/>
+          <path d="M520 78 L575 116 L545 128 L520 112 L492 128 L466 114 Z M880 96 L928 130 L902 142 L880 126 L856 142 L834 128 Z M180 120 L222 150 L198 160 L180 146 L160 160 L140 148 Z M1240 110 L1280 140 L1258 150 L1240 136 L1220 150 L1202 138 Z" fill="#ffffff" opacity=".92"/>
+          <path d="M0 340 L0 285 L260 205 L480 272 L760 190 L1020 268 L1240 210 L1440 272 L1440 340 Z" fill="#c3daf0" opacity=".85"/>
+        </svg>
         <svg class="scenery plum" viewBox="0 0 420 260" aria-hidden="true">
           <path d="M-8 30 C110 26 200 58 285 118 C340 157 385 172 428 170" stroke="#3a2a33" stroke-width="11" fill="none" stroke-linecap="round"/>
           <path d="M120 48 C155 16 205 6 262 14 M205 90 C245 60 295 54 352 68" stroke="#46333e" stroke-width="6" fill="none" stroke-linecap="round"/>
@@ -434,6 +542,15 @@
         <svg class="scenery hills" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 150 C260 92 560 126 860 108 C1110 93 1280 84 1440 116 L1440 260 L0 260 Z" fill="#e8f2fc"/>
           <path d="M0 202 C320 158 680 186 1020 170 C1220 161 1350 154 1440 176 L1440 260 L0 260 Z" fill="#ffffff"/>
+          <g fill="#bcd8f2" opacity=".65">
+            <ellipse cx="240" cy="224" rx="17" ry="4"/><ellipse cx="520" cy="238" rx="22" ry="4.5"/>
+            <ellipse cx="900" cy="226" rx="19" ry="4"/><ellipse cx="1180" cy="240" rx="24" ry="4.5"/>
+          </g>
+          <g fill="#ffffff">
+            <circle class="twinkle" cx="180" cy="214" r="2.6"/><circle class="twinkle t2" cx="430" cy="230" r="2.2"/>
+            <circle class="twinkle t3" cx="700" cy="218" r="2.6"/><circle class="twinkle" cx="1010" cy="232" r="2.2"/>
+            <circle class="twinkle t2" cx="1280" cy="220" r="2.6"/>
+          </g>
         </svg>
         <svg class="scenery houses" viewBox="0 0 260 170" aria-hidden="true">
           <rect x="34" y="86" width="86" height="72" rx="4" fill="#7a4a3a"/>
@@ -447,9 +564,12 @@
           <path d="M138 108 L183 70 L228 108 L216 108 L183 82 L150 108 Z" fill="#ffffff"/>
           <rect x="160" y="122" width="16" height="16" rx="2" fill="#ffd97a"/>
           <rect x="190" y="122" width="16" height="16" rx="2" fill="#ffe9b0"/>
-          <circle cx="77" cy="34" r="7" fill="#ffffff" opacity=".75"/>
-          <circle cx="88" cy="22" r="9" fill="#ffffff" opacity=".55"/>
-          <circle cx="102" cy="10" r="11" fill="#ffffff" opacity=".35"/>
+          <circle class="smoke-puff" cx="77" cy="34" r="7" fill="#ffffff" opacity=".75"/>
+          <circle class="smoke-puff s2" cx="88" cy="22" r="9" fill="#ffffff" opacity=".55"/>
+          <circle class="smoke-puff s3" cx="102" cy="10" r="11" fill="#ffffff" opacity=".35"/>
+          <g fill="#ffd97a" opacity=".28">
+            <circle cx="51" cy="113" r="17"/><circle cx="105" cy="113" r="17"/><circle cx="198" cy="130" r="15"/>
+          </g>
         </svg>
         <svg class="scenery pine" viewBox="0 0 270 380" aria-hidden="true">
           <rect x="126" y="322" width="17" height="52" rx="5" fill="#4a3428"/>
@@ -458,32 +578,59 @@
           <path d="M135 152 L248 316 L22 316 Z" fill="#1c5340"/>
           <g fill="#ffffff" opacity=".92">
             <path d="M135 8 L168 66 L102 66 Z"/>
-            <path d="M88 160 L182 160 L200 196 L70 196 Z" opacity=".55"/>
-            <path d="M64 252 L206 252 L228 290 L42 290 Z" opacity=".5"/>
+            <path d="M88 160 L182 160 L200 196 L70 196 Z" opacity=".36"/>
+            <path d="M64 252 L206 252 L228 290 L42 290 Z" opacity=".32"/>
           </g>
-          <g fill="#d92c3c"><circle cx="105" cy="200" r="6"/><circle cx="168" cy="238" r="6"/><circle cx="128" cy="282" r="6"/></g>
-          <g fill="#f2c96b"><circle cx="150" cy="168" r="5"/><circle cx="92" cy="262" r="5"/><circle cx="186" cy="292" r="5"/></g>
+          <g fill="#d92c3c">
+            <circle class="twinkle" cx="105" cy="200" r="6"/><circle class="twinkle t2" cx="168" cy="238" r="6"/>
+            <circle class="twinkle t3" cx="128" cy="282" r="6"/>
+          </g>
+          <g fill="#f2c96b">
+            <circle class="twinkle t2" cx="150" cy="168" r="5"/><circle class="twinkle t3" cx="92" cy="262" r="5"/>
+            <circle class="twinkle" cx="186" cy="292" r="5"/>
+          </g>
+          <path d="M135 2 l3.5 9 9.5 1 -7 6.4 2 9.4 -8 -4.8 -8 4.8 2 -9.4 -7 -6.4 9.5 -1 Z" fill="#f6cf7d"/>
         </svg>
         <svg class="scenery snowman" id="snowman" viewBox="0 0 230 300" aria-hidden="true">
-          <ellipse cx="115" cy="282" rx="96" ry="15" fill="#dcecf9"/>
+          <defs>
+            <radialGradient id="snowBody" cx="36%" cy="30%" r="78%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="58%" stop-color="#f4f9ff"/>
+              <stop offset="100%" stop-color="#c9dff2"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="115" cy="284" rx="98" ry="14" fill="#c9dff2" opacity=".75"/>
+          <g fill="#b8d2ea" opacity=".7">
+            <ellipse cx="38" cy="282" rx="10" ry="3.6" transform="rotate(-14 38 282)"/>
+            <ellipse cx="62" cy="292" rx="10" ry="3.6" transform="rotate(-10 62 292)"/>
+            <ellipse cx="186" cy="284" rx="10" ry="3.6" transform="rotate(12 186 284)"/>
+          </g>
           <g class="snow-part" id="snow1">
-            <ellipse cx="115" cy="248" rx="66" ry="42" fill="#ffffff" stroke="#c9dff2" stroke-width="2"/>
+            <ellipse cx="115" cy="248" rx="66" ry="42" fill="url(#snowBody)" stroke="#bcd8f2" stroke-width="2"/>
+            <ellipse cx="88" cy="230" rx="26" ry="13" fill="#ffffff" opacity=".8"/>
           </g>
           <g class="snow-part" id="snow2">
-            <circle cx="115" cy="182" r="44" fill="#ffffff" stroke="#c9dff2" stroke-width="2"/>
+            <circle cx="115" cy="182" r="44" fill="url(#snowBody)" stroke="#bcd8f2" stroke-width="2"/>
+            <ellipse cx="96" cy="162" rx="17" ry="10" fill="#ffffff" opacity=".85"/>
           </g>
           <g class="snow-part" id="snow3">
-            <circle cx="115" cy="116" r="33" fill="#ffffff" stroke="#c9dff2" stroke-width="2"/>
+            <circle cx="115" cy="116" r="33" fill="url(#snowBody)" stroke="#bcd8f2" stroke-width="2"/>
+            <ellipse cx="101" cy="99" rx="13" ry="8" fill="#ffffff" opacity=".9"/>
           </g>
           <g class="snow-part" id="snow4">
-            <rect x="82" y="52" width="66" height="14" rx="7" fill="#c81e30"/>
-            <rect x="92" y="14" width="46" height="44" rx="8" fill="#d92c3c"/>
-            <rect x="92" y="44" width="46" height="10" fill="#f2c96b"/>
+            <rect x="82" y="74" width="66" height="14" rx="7" fill="#c81e30"/>
+            <rect x="92" y="36" width="46" height="44" rx="8" fill="#d92c3c"/>
+            <rect x="99" y="40" width="9" height="34" rx="4.5" fill="#ffffff" opacity=".28"/>
+            <rect x="92" y="66" width="46" height="10" fill="#f2c96b"/>
+            <circle cx="138" cy="38" r="8" fill="#fff6dd"/>
             <path d="M84 140 Q115 156 146 140 L146 158 Q115 174 84 158 Z" fill="#d92c3c"/>
+            <path d="M94 146 L94 163 M115 151 L115 168 M136 146 L136 163" stroke="#f2c96b" stroke-width="4" stroke-linecap="round"/>
             <rect x="132" y="152" width="17" height="42" rx="6" fill="#c81e30"/>
+            <path d="M132 166 h17 M132 180 h17" stroke="#f2c96b" stroke-width="4"/>
+            <path d="M135 194 v8 M141 194 v8 M147 194 v8" stroke="#c81e30" stroke-width="3" stroke-linecap="round"/>
           </g>
           <g class="snow-part" id="snow5">
-            <path d="M74 176 L26 140 M156 176 L204 138" stroke="#6b4636" stroke-width="7" stroke-linecap="round"/>
+            <path d="M74 176 L26 140 M38 150 L24 128 M42 154 L20 152 M156 176 L204 138 M192 148 L208 126 M188 152 L212 150" stroke="#6b4636" stroke-width="6" stroke-linecap="round" fill="none"/>
             <circle cx="103" cy="110" r="4.4" fill="#223"/><circle cx="127" cy="110" r="4.4" fill="#223"/>
             <path d="M115 118 L140 124 L115 130 Z" fill="#f2792f"/>
             <path d="M102 134 Q115 143 128 134" stroke="#223" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -510,6 +657,43 @@
       <!-- ================= 第二幕 · 元旦夜晚 ================= -->
       <section class="scene scene-newyear" data-name="元旦" aria-label="第二幕，元旦夜晚，放烟花">
         <div class="watermark" aria-hidden="true">年</div>
+        <svg class="scenery moon" viewBox="0 0 140 140" aria-hidden="true">
+          <defs>
+            <radialGradient id="moonFace" cx="38%" cy="34%" r="78%">
+              <stop offset="0%" stop-color="#fffbe8"/>
+              <stop offset="62%" stop-color="#ffeeb8"/>
+              <stop offset="100%" stop-color="#f2cf82"/>
+            </radialGradient>
+          </defs>
+          <circle cx="70" cy="70" r="66" fill="#ffe9b0" opacity=".14"/>
+          <circle cx="70" cy="70" r="52" fill="#ffe9b0" opacity=".16"/>
+          <circle cx="70" cy="70" r="40" fill="url(#moonFace)"/>
+          <circle cx="55" cy="58" r="7" fill="#ecd29a" opacity=".55"/>
+          <circle cx="84" cy="82" r="9" fill="#ecd29a" opacity=".45"/>
+          <circle cx="78" cy="50" r="4.5" fill="#ecd29a" opacity=".5"/>
+        </svg>
+        <svg class="scenery clouds" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="#aebfff" opacity=".16">
+            <ellipse cx="260" cy="52" rx="210" ry="26"/><ellipse cx="390" cy="38" rx="150" ry="20"/>
+            <ellipse cx="1080" cy="70" rx="240" ry="28"/><ellipse cx="1220" cy="54" rx="150" ry="20"/>
+            <ellipse cx="700" cy="30" rx="180" ry="18"/>
+          </g>
+        </svg>
+        <svg class="scenery string-lights" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 6 Q360 92 720 34 Q1080 92 1440 6" fill="none" stroke="rgba(246,207,125,.4)" stroke-width="2"/>
+          <g>
+            <circle class="twinkle" cx="120" cy="34" r="5" fill="#ffd97a"/>
+            <circle class="twinkle t2" cx="300" cy="58" r="5" fill="#ff8f6b"/>
+            <circle class="twinkle t3" cx="480" cy="58" r="5" fill="#ffd97a"/>
+            <circle class="twinkle" cx="660" cy="42" r="5" fill="#ff8fd0"/>
+            <circle class="twinkle t2" cx="840" cy="42" r="5" fill="#ffd97a"/>
+            <circle class="twinkle t3" cx="1020" cy="58" r="5" fill="#7ae0ff"/>
+            <circle class="twinkle" cx="1200" cy="58" r="5" fill="#ffd97a"/>
+            <circle class="twinkle t2" cx="1350" cy="32" r="5" fill="#ff8f6b"/>
+          </g>
+        </svg>
+        <div class="lantern-glow l" aria-hidden="true"></div>
+        <div class="lantern-glow r" aria-hidden="true"></div>
         <svg class="lantern l" viewBox="0 0 80 150" aria-hidden="true">
           <line x1="40" y1="0" x2="40" y2="26" stroke="#d9a84e" stroke-width="2"/>
           <rect x="28" y="26" width="24" height="7" rx="2" fill="#d9a84e"/>
@@ -520,6 +704,10 @@
             <stop offset="55%" stop-color="#ff7a45" stop-opacity=".35"/>
             <stop offset="100%" stop-color="#8f0f22" stop-opacity="0"/>
           </radialGradient></defs>
+          <g fill="none" stroke="rgba(120,8,24,.45)" stroke-width="1.6">
+            <ellipse cx="40" cy="66" rx="17" ry="33"/><ellipse cx="40" cy="66" rx="27" ry="33"/>
+            <path d="M7 54 Q40 66 73 54 M7 78 Q40 90 73 78"/>
+          </g>
           <text x="40" y="79" text-anchor="middle" font-size="30" fill="#ffe9b0" font-family="'Ma Shan Zheng','KaiTi',serif">福</text>
           <rect x="28" y="100" width="24" height="7" rx="2" fill="#d9a84e"/>
           <path d="M34 107v30M40 107v36M46 107v30" stroke="#e03444" stroke-width="2.4" stroke-linecap="round"/>
@@ -529,6 +717,10 @@
           <rect x="28" y="26" width="24" height="7" rx="2" fill="#d9a84e"/>
           <ellipse cx="40" cy="66" rx="34" ry="34" fill="#c81e30"/>
           <ellipse cx="40" cy="66" rx="34" ry="34" fill="url(#lg2)"/>
+          <g fill="none" stroke="rgba(120,8,24,.45)" stroke-width="1.6">
+            <ellipse cx="40" cy="66" rx="17" ry="33"/><ellipse cx="40" cy="66" rx="27" ry="33"/>
+            <path d="M7 54 Q40 66 73 54 M7 78 Q40 90 73 78"/>
+          </g>
           <text x="40" y="79" text-anchor="middle" font-size="30" fill="#ffe9b0" font-family="'Ma Shan Zheng','KaiTi',serif">春</text>
           <rect x="28" y="100" width="24" height="7" rx="2" fill="#d9a84e"/>
           <path d="M34 107v30M40 107v36M46 107v30" stroke="#e03444" stroke-width="2.4" stroke-linecap="round"/>
@@ -537,10 +729,18 @@
         <div class="cracker r" id="crackerR" aria-hidden="true"></div>
         <svg class="scenery hills" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true" style="height:min(20vh,180px)">
           <path d="M0 220 L0 150 L90 150 L120 118 L210 118 L245 150 L360 150 L395 108 L520 108 L560 150 L700 150 L735 122 L850 122 L890 150 L1030 150 L1070 112 L1200 112 L1240 150 L1350 150 L1385 126 L1440 126 L1440 220 Z" fill="#0a0718"/>
-          <g fill="#ffd97a" opacity=".9">
+          <path d="M90 150 L120 118 L210 118 M395 108 L520 108 M1070 112 L1200 112" stroke="#dfeaf8" stroke-width="4" opacity=".5" fill="none"/>
+          <g fill="#ffd97a" opacity=".22">
+            <circle cx="146" cy="168" r="24"/><circle cx="446" cy="160" r="24"/>
+            <circle cx="776" cy="166" r="24"/><circle cx="1116" cy="162" r="24"/>
+          </g>
+          <g fill="#ffd97a" opacity=".92">
             <rect x="140" y="160" width="13" height="17" rx="2"/><rect x="440" y="152" width="13" height="17" rx="2"/>
             <rect x="770" y="158" width="13" height="17" rx="2"/><rect x="1110" y="154" width="13" height="17" rx="2"/>
             <rect x="640" y="172" width="13" height="17" rx="2"/><rect x="960" y="172" width="13" height="17" rx="2" opacity=".6"/>
+            <rect x="176" y="166" width="11" height="14" rx="2" opacity=".75"/><rect x="478" y="162" width="11" height="14" rx="2" opacity=".7"/>
+            <rect x="806" y="168" width="11" height="14" rx="2" opacity=".8"/><rect x="1150" y="164" width="11" height="14" rx="2" opacity=".7"/>
+            <rect x="300" y="176" width="11" height="14" rx="2" opacity=".65"/><rect x="1280" y="176" width="11" height="14" rx="2" opacity=".75"/>
           </g>
         </svg>
         <div class="scene-inner">
@@ -564,6 +764,7 @@
       </section>
 
       <canvas id="fx" aria-hidden="true"></canvas>
+      <div class="atmosphere" aria-hidden="true"></div>
 
       <!-- 顶部进度 -->
       <nav class="progress" id="progress" aria-label="场景进度">
@@ -631,110 +832,243 @@
         var btnNext = document.getElementById("btnNext");
         var NEXT_LABELS = ["去元旦夜晚 →", "再看一遍 ↺"];
         var current = 0, transitionToken = 0;
+        var nightTimer = null, autoTimer = null;
 
         /* ================= 声音（点按后才响） ================= */
         var audioCtx = null, soundOn = true;
+        var masterGain = null, reverbNode = null, whiteBuf = null, pinkBuf = null;
         function ensureAudio() {
           if (!soundOn) return null;
           if (!audioCtx) {
             var AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
             audioCtx = new AC();
+            var ac = audioCtx;
+            /* 主链：压缩防爆音，卷积混响给空间感（像在雪地和夜空里回荡） */
+            var comp = ac.createDynamicsCompressor();
+            comp.threshold.value = -16; comp.knee.value = 22;
+            comp.ratio.value = 9; comp.attack.value = 0.003; comp.release.value = 0.24;
+            comp.connect(ac.destination);
+            masterGain = ac.createGain(); masterGain.gain.value = 0.92;
+            masterGain.connect(comp);
+            var irLen = Math.floor(ac.sampleRate * 2.4);
+            var ir = ac.createBuffer(2, irLen, ac.sampleRate);
+            for (var ch = 0; ch < 2; ch++) {
+              var d = ir.getChannelData(ch), smooth = 0;
+              for (var i = 0; i < irLen; i++) {
+                var w = Math.random() * 2 - 1;
+                smooth = smooth * 0.72 + w * 0.28;
+                d[i] = smooth * Math.pow(1 - i / irLen, 2.9) * 0.9;
+              }
+            }
+            reverbNode = ac.createConvolver(); reverbNode.buffer = ir;
+            var reverbGain = ac.createGain(); reverbGain.gain.value = 0.55;
+            reverbNode.connect(reverbGain); reverbGain.connect(masterGain);
+            /* 预生成白噪声 / 粉红噪声，供踩雪、风、爆裂复用 */
+            var nLen = ac.sampleRate * 2;
+            whiteBuf = ac.createBuffer(1, nLen, ac.sampleRate);
+            pinkBuf = ac.createBuffer(1, nLen, ac.sampleRate);
+            var wd = whiteBuf.getChannelData(0), pd = pinkBuf.getChannelData(0);
+            var b0 = 0, b1 = 0, b2 = 0;
+            for (var j = 0; j < nLen; j++) {
+              var white = Math.random() * 2 - 1;
+              wd[j] = white;
+              b0 = 0.99765 * b0 + white * 0.099046;
+              b1 = 0.963 * b1 + white * 0.2965164;
+              b2 = 0.57 * b2 + white * 1.0526913;
+              pd[j] = (b0 + b1 + b2 + white * 0.1848) * 0.22;
+            }
           }
           if (audioCtx.state === "suspended") audioCtx.resume();
           return audioCtx;
+        }
+        function route(node, wet) {
+          node.connect(masterGain);
+          if (wet > 0 && reverbNode) {
+            var send = audioCtx.createGain(); send.gain.value = wet;
+            node.connect(send); send.connect(reverbNode);
+          }
         }
         function tone(freq, dur, type, vol, slideTo, delay) {
           var ac = ensureAudio(); if (!ac) return;
           var t0 = ac.currentTime + (delay || 0);
           var o = ac.createOscillator(), g = ac.createGain();
           o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
-          if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-          g.gain.setValueAtTime(vol || 0.12, t0);
+          if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.008);
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-          o.connect(g); g.connect(ac.destination);
-          o.start(t0); o.stop(t0 + dur + 0.02);
+          o.connect(g); route(g, 0.32);
+          o.start(t0); o.stop(t0 + dur + 0.05);
+        }
+        /* 通用噪声：可扫频、可声像、包络像真实爆裂/沙沙声 */
+        function playNoise(opts) {
+          var ac = ensureAudio(); if (!ac) return;
+          var t0 = ac.currentTime + (opts.delay || 0);
+          var dur = opts.dur || 0.2;
+          var src = ac.createBufferSource();
+          src.buffer = opts.pink ? pinkBuf : whiteBuf;
+          src.loop = true;
+          src.playbackRate.value = 0.88 + Math.random() * 0.24;
+          var filter = ac.createBiquadFilter();
+          filter.type = opts.type || "bandpass";
+          filter.frequency.setValueAtTime(opts.freq || 1600, t0);
+          if (opts.freqEnd) filter.frequency.exponentialRampToValueAtTime(opts.freqEnd, t0 + dur);
+          filter.Q.value = opts.q != null ? opts.q : 0.8;
+          var g = ac.createGain();
+          var attack = opts.attack != null ? opts.attack : 0.004;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.0002, opts.vol || 0.12), t0 + attack);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          src.connect(filter);
+          var tail = filter;
+          if (ac.createStereoPanner && opts.pan) {
+            var panner = ac.createStereoPanner(); panner.pan.value = opts.pan;
+            filter.connect(panner); tail = panner;
+          }
+          tail.connect(g); route(g, opts.wet != null ? opts.wet : 0.3);
+          src.start(t0, Math.random() * 1.4);
+          src.stop(t0 + dur + 0.05);
         }
         function noiseBurst(dur, vol, freq, delay) {
+          playNoise({ dur: dur, vol: vol, freq: freq || 1800, delay: delay || 0, q: 0.8, wet: 0.25 });
+        }
+        /* 真实铃声：非谐泛音列，各自衰减 */
+        function bell(freq, vol, delay, dur) {
           var ac = ensureAudio(); if (!ac) return;
-          var len = Math.max(1, Math.floor(ac.sampleRate * dur));
-          var buf = ac.createBuffer(1, len, ac.sampleRate);
-          var data = buf.getChannelData(0);
-          for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-          var src = ac.createBufferSource(); src.buffer = buf;
-          var filter = ac.createBiquadFilter(); filter.type = "bandpass";
-          filter.frequency.value = freq || 1800; filter.Q.value = 0.7;
-          var g = ac.createGain(); g.gain.value = vol;
-          src.connect(filter); filter.connect(g); g.connect(ac.destination);
-          src.start(ac.currentTime + (delay || 0));
-        }
-        /* 踩雪 / 拍雪的沙沙声 */
-        function snowCrunch() {
-          noiseBurst(0.16, 0.14, 620);
-          noiseBurst(0.12, 0.1, 950, 0.05);
-          noiseBurst(0.09, 0.07, 1400, 0.11);
-        }
-        /* 雪球落地的闷响 */
-        function snowThump(freq) {
-          tone(freq, 0.28, "sine", 0.2, Math.max(45, freq * 0.45));
-          noiseBurst(0.14, 0.08, 380);
-        }
-        /* 铃铛声 */
-        function jingle() {
-          [1568, 2093, 2637, 2093].forEach(function (f, i) {
-            tone(f, 0.32, "triangle", 0.07, null, i * 0.09);
+          var partials = [[1, 1], [2.02, 0.55], [2.74, 0.32], [3.76, 0.18], [5.4, 0.07]];
+          var base = dur || 1.1;
+          partials.forEach(function (p, i) {
+            var t0 = ac.currentTime + (delay || 0);
+            var o = ac.createOscillator(), g = ac.createGain();
+            o.type = "sine"; o.frequency.value = freq * p[0];
+            var d = base / (1 + i * 0.75);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * p[1]), t0 + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+            o.connect(g); route(g, 0.55);
+            o.start(t0); o.stop(t0 + d + 0.05);
           });
+        }
+        /* 踩雪 / 拍雪：许多细小雪粒被压碎的颗粒声，带一点吱吱的挤压感 */
+        function snowCrunch() {
+          if (!ensureAudio()) return;
+          var t = 0, grains = 7 + Math.floor(Math.random() * 4);
+          for (var i = 0; i < grains; i++) {
+            playNoise({
+              dur: 0.045 + Math.random() * 0.07,
+              vol: 0.07 + Math.random() * 0.11,
+              freq: 420 + Math.random() * 1500, q: 1.15,
+              delay: t, pan: Math.random() * 0.7 - 0.35, wet: 0.18
+            });
+            t += 0.028 + Math.random() * 0.05;
+          }
+          playNoise({ dur: 0.22, vol: 0.1, type: "lowpass", freq: 520, delay: t * 0.55, wet: 0.2 });
+          tone(1150 + Math.random() * 500, 0.09, "sine", 0.012, 1700, 0.03);
+        }
+        /* 雪球落地的闷响：低频下沉 + 雪粉扑开 */
+        function snowThump(freq) {
+          tone(freq, 0.36, "sine", 0.3, Math.max(42, freq * 0.42));
+          playNoise({ dur: 0.24, vol: 0.16, type: "lowpass", freq: 340, wet: 0.25 });
+          playNoise({ dur: 0.1, vol: 0.06, freq: 900, delay: 0.05, q: 1.1, wet: 0.15 });
+        }
+        /* 雪橇铃：高频金属铃片互相碰撞 */
+        function jingle(baseDelay) {
+          if (!ensureAudio()) return;
+          var d0 = baseDelay || 0;
+          for (var i = 0; i < 6; i++) {
+            bell(2300 + Math.random() * 1300, 0.032, d0 + i * (0.055 + Math.random() * 0.035), 0.42);
+          }
+          playNoise({ dur: 0.34, vol: 0.022, type: "highpass", freq: 6800, delay: d0, attack: 0.05, wet: 0.3 });
         }
         /* 堆好雪人的完成音效 */
         function snowmanDoneSound() {
           [523, 659, 784, 1046, 1318].forEach(function (f, i) {
-            tone(f, 0.55, "triangle", 0.1, null, i * 0.13);
+            bell(f, 0.085, i * 0.13, 1.25);
           });
-          jingle();
-          setTimeout(jingle, 420);
+          jingle(0.1);
+          jingle(0.55);
+        }
+        /* 夜幕降临的风声与远处钟铃 */
+        function nightWhoosh() {
+          playNoise({ dur: 1.7, vol: 0.085, pink: true, freq: 280, freqEnd: 920, q: 0.55, attack: 0.55, wet: 0.45 });
+          bell(1318, 0.045, 0.45, 1.6);
+          bell(1760, 0.035, 0.85, 1.6);
         }
         /* 冬日微风（第一次点雪地后轻轻响起） */
         var windGain = null, windStarted = false;
         function startWind() {
           var ac = ensureAudio(); if (!ac || windStarted) return;
           windStarted = true;
-          var len = ac.sampleRate * 3;
-          var buf = ac.createBuffer(1, len, ac.sampleRate);
-          var data = buf.getChannelData(0), last = 0;
-          for (var i = 0; i < len; i++) {
-            var white = Math.random() * 2 - 1;
-            last = (last + 0.02 * white) / 1.02;
-            data[i] = last * 3.2;
-          }
-          var src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-          var filter = ac.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 420;
+          var src = ac.createBufferSource(); src.buffer = pinkBuf; src.loop = true;
+          var filter = ac.createBiquadFilter(); filter.type = "bandpass";
+          filter.frequency.value = 460; filter.Q.value = 0.45;
           windGain = ac.createGain(); windGain.gain.value = 0;
-          var lfo = ac.createOscillator(); lfo.frequency.value = 0.09;
-          var lfoGain = ac.createGain(); lfoGain.gain.value = 0.008;
-          lfo.connect(lfoGain); lfoGain.connect(windGain.gain);
-          src.connect(filter); filter.connect(windGain); windGain.connect(ac.destination);
-          src.start(); lfo.start();
+          /* 风一阵阵地刮：音量与音色一起缓慢起伏 */
+          var gust = ac.createOscillator(); gust.frequency.value = 0.11;
+          var gustGain = ac.createGain(); gustGain.gain.value = 0.014;
+          gust.connect(gustGain); gustGain.connect(windGain.gain);
+          var sweep = ac.createOscillator(); sweep.frequency.value = 0.07;
+          var sweepGain = ac.createGain(); sweepGain.gain.value = 190;
+          sweep.connect(sweepGain); sweepGain.connect(filter.frequency);
+          src.connect(filter); filter.connect(windGain); windGain.connect(masterGain);
+          src.start(); gust.start(); sweep.start();
           updateWind();
         }
         function updateWind() {
           if (!windGain || !audioCtx) return;
-          var target = (soundOn && current === 0) ? 0.02 : 0;
+          var target = (soundOn && current === 0) ? 0.034 : 0;
           windGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          windGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.6);
+          windGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.7);
+        }
+        /* 一声鞭炮：尖锐的爆裂瞬态 + 纸筒的闷响 + 远处回声 */
+        function crackPop(intensity, delay) {
+          var pan = Math.random() * 0.8 - 0.4;
+          playNoise({ dur: 0.035, vol: 0.24 * intensity, type: "highpass", freq: 1700, delay: delay || 0, pan: pan, wet: 0.35 });
+          playNoise({ dur: 0.085, vol: 0.3 * intensity, freq: 720 + Math.random() * 950, q: 0.7, delay: delay || 0, pan: pan, wet: 0.4 });
+          if (Math.random() < 0.4)
+            tone(88 + Math.random() * 55, 0.2, "sine", 0.15 * intensity, 44, delay || 0);
+          playNoise({ dur: 0.06, vol: 0.05 * intensity, freq: 1150, delay: (delay || 0) + 0.08 + Math.random() * 0.05, pan: -pan * 0.6, wet: 0.6 });
         }
         function crackleSound(ms) {
           if (!ensureAudio()) return;
-          var end = Date.now() + ms;
+          /* 引线与纸屑的滋滋声打底 */
+          playNoise({ dur: ms / 1000, vol: 0.03, type: "highpass", freq: 5400, attack: 0.06, wet: 0.25 });
+          var start = Date.now(), end = start + ms;
           (function pop() {
-            noiseBurst(0.05 + Math.random() * 0.06, 0.16 + Math.random() * 0.22, 900 + Math.random() * 2400);
-            if (Math.random() < 0.3) tone(90 + Math.random() * 60, 0.16, "sine", 0.14, 45);
-            if (Date.now() < end) setTimeout(pop, 28 + Math.random() * 95);
+            var frac = (Date.now() - start) / ms;
+            var intensity = 0.55 + Math.sin(Math.min(1, frac) * Math.PI) * 0.65;
+            crackPop(intensity * (0.7 + Math.random() * 0.6));
+            if (Math.random() < 0.35) crackPop(intensity * 0.8, 0.02 + Math.random() * 0.04);
+            if (Date.now() < end) setTimeout(pop, 34 + Math.random() * 105);
           })();
+        }
+        /* 烟花升空的哨音与气流声 */
+        function launchSound() {
+          if (!audioCtx || !soundOn) return;
+          tone(720 + Math.random() * 160, 0.55, "sine", 0.022, 1650 + Math.random() * 350);
+          playNoise({ dur: 0.5, vol: 0.028, freq: 2400, freqEnd: 5200, q: 1.4, attack: 0.09, wet: 0.3 });
+        }
+        /* 烟花炸开：深沉的轰响、余烬噼啪落下 */
+        function explodeSound() {
+          if (!audioCtx || !soundOn) return;
+          playNoise({ dur: 0.05, vol: 0.2, type: "highpass", freq: 1500, wet: 0.45 });
+          tone(108, 1.0, "sine", 0.42, 34);
+          playNoise({ dur: 1.15, vol: 0.3, pink: true, type: "lowpass", freq: 280, freqEnd: 90, attack: 0.012, wet: 0.55 });
+          for (var i = 0; i < 16; i++) {
+            playNoise({
+              dur: 0.025 + Math.random() * 0.03,
+              vol: 0.028 + Math.random() * 0.05,
+              type: "highpass", freq: 3800 + Math.random() * 2600,
+              delay: 0.28 + Math.random() * 1.25,
+              pan: Math.random() * 0.9 - 0.45, wet: 0.5
+            });
+          }
         }
         document.getElementById("btnSound").addEventListener("click", function () {
           soundOn = !soundOn;
           this.textContent = soundOn ? "声音开" : "声音关";
-          if (soundOn) { tone(880, 0.18, "sine", 0.08); if (current === 0) startWind(); }
+          if (soundOn) { bell(1046, 0.06, 0, 0.8); if (current === 0) startWind(); }
           updateWind();
         });
 
@@ -793,9 +1127,11 @@
           rockets.push({ x: x + (Math.random() * 50 - 25), y: H + 6, tx: x, ty: y,
             vy: -(H * 0.011 + Math.random() * 2),
             palette: PALETTES[Math.floor(Math.random() * PALETTES.length)] });
+          launchSound();
         }
         function explode(x, y, palette) {
-          var n = reduced ? 42 : 105, ring = Math.random() < 0.35;
+          spawn("glow", x, y, { vx: 0, vy: 0, size: 46 + Math.random() * 30, color: palette[0], decay: 0.055 });
+          var n = reduced ? 42 : 125, ring = Math.random() < 0.35;
           for (var i = 0; i < n; i++) {
             var a = (i / n) * Math.PI * 2 + Math.random() * 0.12;
             var sp = ring ? 3.5 + Math.random() * 0.5 : 1 + Math.random() * 4.2;
@@ -806,8 +1142,7 @@
               decay: 0.006 + Math.random() * 0.008, grav: 0.045
             });
           }
-          noiseBurst(0.28, 0.1, 420);
-          tone(120, 0.35, "sine", 0.08, 50);
+          explodeSound();
         }
         function barrage(n, gap) {
           for (var i = 0; i < n; i++) {
@@ -846,6 +1181,13 @@
             ctx.globalAlpha = 0.45;
             ctx.beginPath(); ctx.arc(r.x, r.y + 9, 1.6, 0, 6.29); ctx.fill();
             ctx.globalAlpha = 1;
+            if (!reduced && frame % 2 === 0) {
+              spawn("spark", r.x + (Math.random() - 0.5) * 4, r.y + 6, {
+                vx: (Math.random() - 0.5) * 0.5, vy: 1 + Math.random() * 0.8,
+                size: 1 + Math.random() * 1.1, color: "#ffd97a",
+                decay: 0.03 + Math.random() * 0.02, grav: 0.01
+              });
+            }
             if (r.y <= r.ty || r.vy > -1.6) { explode(r.x, r.y, r.palette); rockets.splice(i, 1); }
           }
 
@@ -866,8 +1208,16 @@
               ctx.strokeStyle = "rgba(140,180,220,.75)";
               ctx.lineWidth = 0.8;
               ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.29); ctx.fill(); ctx.stroke();
+            } else if (p.type === "glow") {
+              var gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * (1.7 - p.life));
+              gr.addColorStop(0, "rgba(255,246,221," + (0.5 * p.life) + ")");
+              gr.addColorStop(0.4, "rgba(255,205,120," + (0.22 * p.life) + ")");
+              gr.addColorStop(1, "rgba(255,180,90,0)");
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = gr;
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1.7 - p.life), 0, 6.29); ctx.fill();
             } else if (p.type === "spark") {
-              ctx.globalAlpha = Math.max(p.life, 0);
+              ctx.globalAlpha = Math.max(p.life, 0) * (p.life < 0.45 ? 0.55 + Math.random() * 0.45 : 1);
               ctx.strokeStyle = p.color;
               ctx.lineWidth = p.size * p.life + 0.4;
               ctx.lineCap = "round";
@@ -889,6 +1239,7 @@
         /* ================= 转场 ================= */
         function goTo(idx) {
           if (idx === current || idx < 0 || idx >= scenes.length) return;
+          clearTimeout(nightTimer); clearTimeout(autoTimer);
           var token = ++transitionToken;
           var dir = idx > current ? 1 : -1;
           if (current === LAST && idx === 0) dir = 1;
@@ -955,6 +1306,7 @@
         ];
         function resetWinter() {
           snowStep = 0;
+          scenes[0].classList.remove("nightfall");
           for (var i = 1; i <= 5; i++) document.getElementById("snow" + i).classList.remove("on");
           snowDots.forEach(function (d) { d.classList.remove("on"); });
           var q = document.getElementById("quest0");
@@ -971,14 +1323,23 @@
             snowDots[snowStep - 1].classList.add("on");
             if (snowStep === 1) snowThump(150);
             else if (snowStep === 2) snowThump(180);
-            else if (snowStep === 3) tone(420, 0.3, "sine", 0.12, 920);
+            else if (snowStep === 3) { snowThump(210); bell(880, 0.05, 0.06, 0.9); }
             else if (snowStep === 4) jingle();
             if (snowStep >= 5) {
-              questDone("quest0", "雪人堆好啦！瑞雪兆丰年，愿你来年丰收满仓 · 去元旦夜 →");
-              burst("snow", W / 2, H * 0.62, 34, ["#ffffff"], 3.2);
-              burst("spark", W / 2, H * 0.58, 26, ["#ffd97a", "#ff8f6b", "#fff3c4"], 3);
+              questDone("quest0", "雪人堆好啦！夜幕降临，元旦夜晚来啦…");
+              burst("snow", W / 2, H * 0.62, 38, ["#ffffff"], 3.2);
+              burst("spark", W / 2, H * 0.58, 30, ["#ffd97a", "#ff8f6b", "#fff3c4"], 3);
               snowmanDoneSound();
-              toast("瑞雪兆丰年 · 雪人堆好啦");
+              /* 堆好以后直接到元旦夜晚：先让天色暗下来、星星亮起，再转场 */
+              clearTimeout(nightTimer); clearTimeout(autoTimer);
+              nightTimer = setTimeout(function () {
+                if (current !== 0) return;
+                scenes[0].classList.add("nightfall");
+                nightWhoosh();
+              }, reduced ? 180 : 780);
+              autoTimer = setTimeout(function () {
+                if (current === 0) goTo(LAST);
+              }, reduced ? 700 : 2150);
             } else {
               document.getElementById("quest0").textContent = SNOW_TEXT[snowStep - 1];
             }
@@ -988,7 +1349,7 @@
             void snowmanEl.offsetWidth;
             snowmanEl.classList.add("wiggle");
             var notes = [784, 880, 1046, 1175, 1318];
-            tone(notes[Math.floor(Math.random() * notes.length)], 0.4, "triangle", 0.08);
+            bell(notes[Math.floor(Math.random() * notes.length)], 0.06, 0, 1.0);
             burst("spark", x, y, 10, ["#ffd97a", "#fff3c4"], 2.2);
           }
         }
@@ -1069,7 +1430,8 @@
           btn.addEventListener("click", function () {
             ensureAudio();
             btn.classList.toggle("lit");
-            tone(btn.classList.contains("lit") ? 880 : 520, 0.3, "sine", 0.07);
+            if (btn.classList.contains("lit")) { bell(880, 0.07, 0, 1.2); bell(1318, 0.04, 0.09, 1.2); }
+            else bell(520, 0.05, 0, 0.7);
             var lit = wishBtns.filter(function (b) { return b.classList.contains("lit"); });
             if (lit.length === 4) {
               questDone("quest1", "平安、健康、顺遂、团圆——全都点亮啦！");
@@ -1109,7 +1471,8 @@
             if (p.classList.contains("opened")) return;
             p.classList.add("opened");
             openedPackets++;
-            tone(1175, 0.35, "sine", 0.08);
+            bell(1175, 0.07, 0, 1.0); bell(1568, 0.045, 0.08, 1.0);
+            playNoise({ dur: 0.12, vol: 0.05, type: "highpass", freq: 3200, wet: 0.2 });
             toast("拆开第 " + openedPackets + " 个红包 · 好运+" + openedPackets);
             launchFirework(ev.clientX, Math.max(ev.clientY - 90, 70));
             setTimeout(function () { p.remove(); }, 520);
