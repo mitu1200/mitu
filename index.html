@@ -8,10 +8,17 @@
     <title>羊年大吉 · 新年祝福</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- 字体异步加载：国内微信里 Google 字体常长时间连不上，
+         同步 stylesheet 会卡住整页渲染和脚本执行，表现为打开后点什么都没反应。
+         先用系统宋体/楷体显示，字体到了再换上。 -->
     <link
       href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap"
-      rel="stylesheet"
+      rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript><link
+      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap"
+      rel="stylesheet"
+    /></noscript>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body { height: 100%; }
@@ -20,7 +27,7 @@
         font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
       }
       button { font: inherit; cursor: pointer; }
-      .stage { position: fixed; inset: 0; overflow: hidden; }
+      .stage { position: fixed; inset: 0; overflow: hidden; touch-action: manipulation; }
       #fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
 
       /* ---------- 羊角纹边框 ---------- */
@@ -40,6 +47,8 @@
         transition: opacity 1.2s ease, transform 1.2s ease, filter 1.2s ease, visibility 0s linear 1.2s;
         user-select: none; -webkit-user-select: none; cursor: pointer;
       }
+      /* iOS / 微信旧内核只认带 cursor:pointer 的元素上的点按冒泡，子元素也带上 */
+      .scene-inner, .scene-inner * { cursor: pointer; }
       .scene.active {
         opacity: 1; visibility: visible; z-index: 2; transform: scale(1); filter: blur(0) brightness(1);
         transition: opacity 1.2s ease, transform 1.2s ease, filter 1.2s ease, visibility 0s;
@@ -472,7 +481,7 @@
       </button>
 
       <div class="nav">
-        <p class="hint" id="hint">轻 触 屏 幕 · 开 启 祝 福</p>
+        <p class="hint" id="hint">点 击 屏 幕 · 开 启 祝 福</p>
       </div>
       <p class="sr-only" id="live" aria-live="polite"></p>
     </main>
@@ -492,6 +501,9 @@
         var glowwash = document.getElementById("glowwash");
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var current = 0, transitioning = false, TRANS_MS = reduced ? 320 : 1200;
+        function each(list, fn) { /* 老微信内核没有 NodeList.forEach，用这个代替，避免整段脚本中断 */
+          for (var i = 0; i < list.length; i++) fn(list[i], i);
+        }
 
         /* ---------- SVG 素材：剪纸羊 / 祥云 / 灯笼 / 金鱼 / 羊角纹 ---------- */
         function sheepSVG(kind) {
@@ -557,11 +569,11 @@
             + '<path d="M6 54 V22 a16 16 0 1 1 16 16 a10 10 0 1 0 -10 -10 a5.5 5.5 0 1 1 5.5 5.5"/>'
             + '<path d="M6 54 H34" opacity=".7"/></g></svg>';
         }
-        document.querySelectorAll("[data-sheep]").forEach(function (el) { el.innerHTML = sheepSVG(el.getAttribute("data-sheep")); });
-        document.querySelectorAll("[data-lantern]").forEach(function (el) { el.innerHTML = lanternSVG(); });
-        document.querySelectorAll("[data-fish]").forEach(function (el) { el.innerHTML = fishSVG(el.getAttribute("data-fish")); });
-        document.querySelectorAll("[data-horn]").forEach(function (el) { el.innerHTML = hornSVG(); });
-        document.querySelectorAll("[data-clouds]").forEach(function (box) {
+        each(document.querySelectorAll("[data-sheep]"), function (el) { el.innerHTML = sheepSVG(el.getAttribute("data-sheep")); });
+        each(document.querySelectorAll("[data-lantern]"), function (el) { el.innerHTML = lanternSVG(); });
+        each(document.querySelectorAll("[data-fish]"), function (el) { el.innerHTML = fishSVG(el.getAttribute("data-fish")); });
+        each(document.querySelectorAll("[data-horn]"), function (el) { el.innerHTML = hornSVG(); });
+        each(document.querySelectorAll("[data-clouds]"), function (box) {
           var spots = [[4,10,150,0],[72,6,120,-6],[84,74,170,-11],[2,80,130,-3],[58,88,105,-8]];
           box.innerHTML = spots.map(function (s) {
             return '<span class="cloud" style="left:' + s[0] + '%;top:' + s[1] + '%;animation-delay:' + s[3] + 's">' + cloudSVG(s[2]) + '</span>';
@@ -603,7 +615,8 @@
           musicWanted = true;
           if (musicOn) { fadeTo(target || 0.85); return; }
           audio.volume = 0;
-          var p = audio.play();
+          var p = null;
+          try { p = audio.play(); } catch (e) { musicOn = false; musicBlocked = true; setMusicUI(); return; }
           if (p && p.then) {
             p.then(function () { musicOn = true; musicBlocked = false; setMusicUI(); fadeTo(target || 0.85); })
              .catch(function () { musicOn = false; musicBlocked = true; setMusicUI(); });
@@ -613,7 +626,8 @@
           if (musicPrimed || musicOn || musicWanted) return;
           musicPrimed = true;
           audio.volume = 0;
-          var p = audio.play();
+          var p = null;
+          try { p = audio.play(); } catch (e) { musicPrimed = false; return; }
           if (p && p.then) {
             p.then(function () {
               if (!musicWanted) { audio.pause(); try { audio.currentTime = 0; } catch (e) {} }
@@ -664,9 +678,9 @@
           if (!actx) {
             var AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
-            actx = new AC();
+            try { actx = new AC(); } catch (e) { return null; }
           }
-          if (actx.state === "suspended") actx.resume();
+          if (actx.state === "suspended") { try { actx.resume(); } catch (e) {} }
           return actx;
         }
         function noiseBuffer(dur) {
@@ -1224,7 +1238,7 @@
             ta.select();
             var ok = false;
             try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
-            ta.remove();
+            if (ta.parentNode) ta.parentNode.removeChild(ta);
             done(ok);
           }
         });
@@ -1261,7 +1275,7 @@
           schedule(function () {
             countingDown = false;
             countdownEl.classList.remove("show", "tick");
-            hint.textContent = "轻 触 夜 空 · 放 烟 花";
+            hint.textContent = "点 击 夜 空 · 放 烟 花";
             /* 第一朵福字烟花先升空，音乐随后渐入，正好赶上它绽开 */
             schedule(startFinaleMusic, 1250);
           }, base);
@@ -1322,7 +1336,7 @@
           /* 余韵：长秀之后夜空仍不时绽放，直到离开这一幕 */
           var ambientAt = base + (reduced ? 30000 : 59200);
           schedule(function () {
-            if (current === scenes.length - 1) hint.textContent = "轻 触 夜 空 · 放 烟 花";
+            if (current === scenes.length - 1) hint.textContent = "点 击 夜 空 · 放 烟 花";
           }, ambientAt);
           (function ambient(delay) {
             schedule(function () {
@@ -1465,8 +1479,8 @@
         /* ---------- 场景切换：柔光溶解 + 粒子飘散，祥云加速，音乐不断 ---------- */
         function syncUI() {
           stage.classList.toggle("on-light", current === 3);
-          hint.textContent = current === 0 ? "轻 触 屏 幕 · 开 启 祝 福"
-            : current === scenes.length - 1 ? "轻 触 夜 空 · 放 烟 花" : "轻 触 继 续";
+          hint.textContent = current === 0 ? "点 击 屏 幕 · 开 启 祝 福"
+            : current === scenes.length - 1 ? "点 击 夜 空 · 放 烟 花" : "点 击 继 续";
           live.textContent = "第" + (current + 1) + "幕：" + scenes[current].getAttribute("data-name");
         }
         function goTo(next) {
@@ -1483,49 +1497,106 @@
           to.classList.remove("leaving"); to.classList.add("active");
           to.removeAttribute("inert"); to.removeAttribute("aria-hidden");
           syncUI();
-          sheepTransitionSound(current); /* 切到羊的画面：五声音阶拨弦 + 小铃铛 */
-          if (current === scenes.length - 1) startFinaleShow(); /* 5 秒倒计时 + 一分多钟渐盛长秀 */
-          else if (wasFinal) { stopShow(); resetMusic(); }
-          setTimeout(function () {
+          setTimeout(function () { /* 先安排解锁：后面音效/烟花就算出错，下一次点按也不能被锁死 */
             from.classList.remove("leaving");
             stage.classList.remove("transitioning");
             transitioning = false;
           }, TRANS_MS);
+          try { sheepTransitionSound(current); } catch (e) {} /* 切到羊的画面：五声音阶拨弦 + 小铃铛 */
+          if (current === scenes.length - 1) startFinaleShow(); /* 5 秒倒计时 + 一分多钟渐盛长秀 */
+          else if (wasFinal) { stopShow(); resetMusic(); }
         }
         syncUI();
 
-        /* ---------- 互动 ---------- */
-        stage.addEventListener("pointerdown", function () {
+        /* ---------- 互动：手机触摸 / 电脑鼠标 / 键盘都能点 ----------
+           以前只靠 click：电脑上可以，但微信里打开时点按常常不合成 click，
+           表现为打开后点什么都没反应。现在统一在 stage 上认
+           pointerup（鼠标+触摸+笔）/ touchend（老内核）/ click（兜底），
+           三条路只触发一次，后到的 click 被抑制，不会连跳两幕。 */
+        var tapCount = 0, tapShapeIdx = 0;
+        var suppressClickUntil = 0;
+        var downX = null, downY = null;
+        function wakeMusic() {
           if (finaleMusicStarted && !musicOn && !userMuted) playMusic(0.92);
           else primeMusic(); /* 前面只无声解锁，不出声 */
-        });
-        var tapCount = 0, tapShapeIdx = 0;
-        scenes.forEach(function (s, i) {
-          s.addEventListener("click", function (e) {
-            if (i === scenes.length - 1) {
-              if (countingDown) burstSparkle(e.clientX, e.clientY, 22); /* 倒计时中点按只溅金星，不抢跑 */
-              else {
-                var launched = (++tapCount % 4 === 0) /* 每点四下，绽一朵吉祥形状：福、爱心、灯笼…… */
-                  ? launchFirework(e.clientX, { shape: SHAPE_NAMES[tapShapeIdx % SHAPE_NAMES.length],
-                      scale: 1.08, targetY: Math.max(H * .24, Math.min(e.clientY, H * .5)) })
-                  : launchFirework(e.clientX, { scale: 1.15, targetY: Math.max(H * .12, Math.min(e.clientY, H * .58)) });
-                if (launched && tapCount % 4 === 0) tapShapeIdx++;
-                if (!launched) burstSparkle(e.clientX, e.clientY, 18); /* 夜空已有 10 个，先溅一捧金星 */
-              }
-              return;
+        }
+        function isInteractiveTarget(node) { /* 按钮/灯笼/金鱼/许愿面板自己处理，不算翻页点按 */
+          while (node && node !== stage) {
+            var tag = node.tagName;
+            if (tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA" ||
+                tag === "SELECT" || tag === "A" || tag === "FORM") return true;
+            if (node.getAttribute && (node.getAttribute("data-lantern") !== null ||
+                node.getAttribute("data-fish") !== null)) return true;
+            node = node.parentNode;
+          }
+          return false;
+        }
+        function handleTap(x, y) {
+          if (current === scenes.length - 1) {
+            if (countingDown) burstSparkle(x, y, 22); /* 倒计时中点按只溅金星，不抢跑 */
+            else {
+              var launched = (++tapCount % 4 === 0) /* 每点四下，绽一朵吉祥形状：福、爱心、灯笼…… */
+                ? launchFirework(x, { shape: SHAPE_NAMES[tapShapeIdx % SHAPE_NAMES.length],
+                    scale: 1.08, targetY: Math.max(H * .24, Math.min(y, H * .5)) })
+                : launchFirework(x, { scale: 1.15, targetY: Math.max(H * .12, Math.min(y, H * .58)) });
+              if (launched && tapCount % 4 === 0) tapShapeIdx++;
+              if (!launched) burstSparkle(x, y, 18); /* 夜空已有 10 个，先溅一捧金星 */
             }
-            goTo(i + 1);
-          });
+            return;
+          }
+          goTo(current + 1);
+        }
+        function handleRelease(x, y, target) { /* 松手/抬指：小位移算点按，大横移算滑动翻页 */
+          if (downX == null) return;
+          var dx = x - downX, dy = y - downY;
+          downX = downY = null;
+          if (isInteractiveTarget(target)) return; /* 交给按钮自己的 click */
+          if (dx < -56 && Math.abs(dx) > Math.abs(dy)) {
+            suppressClickUntil = Date.now() + 800; goTo(current + 1);
+          } else if (dx > 56 && Math.abs(dx) > Math.abs(dy)) {
+            suppressClickUntil = Date.now() + 800; goTo(current - 1);
+          } else if (Math.abs(dx) < 14 && Math.abs(dy) < 14) {
+            suppressClickUntil = Date.now() + 800; handleTap(x, y);
+          }
+        }
+        stage.addEventListener("pointerdown", function (e) {
+          wakeMusic();
+          if (e.button != null && e.button !== 0) return; /* 只认左键/触摸/笔尖 */
+          downX = e.clientX; downY = e.clientY;
+        });
+        stage.addEventListener("pointerup", function (e) {
+          if (e.button != null && e.button !== 0) { downX = downY = null; return; }
+          handleRelease(e.clientX, e.clientY, e.target);
+        });
+        stage.addEventListener("pointercancel", function () { downX = downY = null; });
+        /* 老微信内核没有 PointerEvent 时走触摸事件；有 PointerEvent 时不重复处理 */
+        stage.addEventListener("touchstart", function (e) {
+          wakeMusic();
+          if (window.PointerEvent) return;
+          downX = e.touches[0].clientX; downY = e.touches[0].clientY;
+        }, { passive: true });
+        stage.addEventListener("touchend", function (e) {
+          if (window.PointerEvent) return;
+          var t = e.changedTouches[0];
+          handleRelease(t.clientX, t.clientY, e.target);
+        }, { passive: true });
+        /* click 兜底：没有 pointer/touch 的老电脑浏览器靠它；
+           已被上面处理过的点按在抑制窗口内，不会重复触发 */
+        stage.addEventListener("click", function (e) {
+          if (Date.now() < suppressClickUntil) return;
+          if (isInteractiveTarget(e.target)) return;
+          wakeMusic();
+          handleTap(e.clientX, e.clientY);
         });
         replayBtn.addEventListener("click", function (e) {
           e.stopPropagation(); goTo(0);
         });
-        document.querySelectorAll("[data-lantern]").forEach(function (el) {
+        each(document.querySelectorAll("[data-lantern]"), function (el) {
           function toggle(e) { e.stopPropagation(); el.classList.toggle("lit"); scatterParticles(); }
           el.addEventListener("click", toggle);
           el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(e); } });
         });
-        document.querySelectorAll("[data-fish]").forEach(function (el) {
+        each(document.querySelectorAll("[data-fish]"), function (el) {
           function bubbles(e) {
             e.stopPropagation();
             var rect = el.getBoundingClientRect();
@@ -1538,20 +1609,12 @@
               b.style.top = (rect.top + rect.height * .4) + "px";
               b.style.animationDelay = (Math.random() * .35) + "s";
               stage.appendChild(b);
-              setTimeout(function (node) { node.remove(); }, 2300, b);
+              setTimeout(function (node) { if (node.parentNode) node.parentNode.removeChild(node); }, 2300, b);
             }
           }
           el.addEventListener("click", bubbles);
           el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bubbles(e); } });
         });
-        var touchX = null;
-        stage.addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; }, { passive: true });
-        stage.addEventListener("touchend", function (e) {
-          if (touchX == null) return;
-          var dx = e.changedTouches[0].clientX - touchX; touchX = null;
-          if (dx < -56) goTo(current + 1);
-          else if (dx > 56) goTo(current - 1);
-        }, { passive: true });
         document.addEventListener("keydown", function (e) {
           var tag = e.target && e.target.tagName;
           if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || wishPanel.classList.contains("open")) return;
